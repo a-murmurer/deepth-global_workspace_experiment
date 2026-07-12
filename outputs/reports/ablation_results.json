@@ -1,0 +1,194 @@
+[
+  {
+    "original": " ensuring条北京、上海有北京，北海，长城的的、文化中心，故宫",
+    "ablated": "0条北京、然后有1，北京，长城的的中心文化中心，故宫",
+    "target_layers": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "noise_scale": 0.1,
+    "diff_tokens": 5,
+    "orig_perplexity": 45.263456176258764,
+    "abl_perplexity": 61.867809250367884,
+    "ppl_change": 1.3668379411737963,
+    "workspace_region": "L6→L9"
+  },
+  {
+    "original": "\n\n地球转动转，地球转轨道是圆形圆形，其转周期约为是365天24天。其中",
+    "ablated": " enhance地球运行转，公转轨道为椭圆形，其转周期约为3365.24天，为了",
+    "target_layers": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "noise_scale": 0.1,
+    "diff_tokens": 9,
+    "orig_perplexity": 5.937273373745607,
+    "abl_perplexity": 6.320194607432744,
+    "ppl_change": 1.0644944589178595,
+    "workspace_region": "L6→L9"
+  },
+  {
+    "original": " the learning, when learning networks ( features representations from In",
+    "ablated": " which learning, what learning networks ( features representations. In",
+    "target_layers": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "noise_scale": 0.1,
+    "diff_tokens": 3,
+    "orig_perplexity": 27.886006392229614,
+    "abl_perplexity": 25.39049775763493,
+    "ppl_change": 0.9105103613800342,
+    "workspace_region": "L6→L9"
+  },
+  {
+    "original": " ensuring条北京、上海有北京，北海，长城的的、文化中心，故宫",
+    "ablated": "matched用:（（（3，（，第一的，，，，，北京",
+    "target_layers": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "noise_scale": 0.5,
+    "diff_tokens": 14,
+    "orig_perplexity": 45.263456176258764,
+    "abl_perplexity": 4914.768840299134,
+    "ppl_change": 108.5813867407896,
+    "workspace_region": "L6→L9"
+  },
+  {
+    "original": "\n\n地球转动转，地球转轨道是圆形圆形，其转周期约为是365天24天。其中",
+    "ablated": "matched\\n，理次数1类（（ (圆轨道椭椭椭为为135天80年，现在",
+    "target_layers": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "noise_scale": 0.5,
+    "diff_tokens": 24,
+    "orig_perplexity": 5.937273373745607,
+    "abl_perplexity": 416.23499808144635,
+    "ppl_change": 70.10541234668786,
+    "workspace_region": "L6→L9"
+  },
+  {
+    "original": " the learning, when learning networks ( features representations from In",
+    "ablated": "matched (, the ( ( can as ( ( Let",
+    "target_layers": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "noise_scale": 0.5,
+    "diff_tokens": 10,
+    "orig_perplexity": 27.886006392229614,
+    "abl_perplexity": 2395.2670338067314,
+    "ppl_change": 85.89494673838159,
+    "workspace_region": "L6→L9"
+  },
+  {
+    "original": " ensuring条北京、上海有北京，北海，长城的的、文化中心，故宫",
+    "ablated": "matched三所 (（（（，, reflexivity实际五飞机（X，， alpha",
+    "target_layers": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "noise_scale": 1.0,
+    "diff_tokens": 16,
+    "orig_perplexity": 45.263456176258764,
+    "abl_perplexity": 162754.79141900392,
+    "ppl_change": 3595.7216962228085,
+    "workspace_region": "L6→L9"
+  },
+  {
+    "original": "\n\n地球转动转，地球转轨道是圆形圆形，其转周期约为是365天24天。其中",
+    "ablated": "matched三的 (（一条（，, reflexivity实际,出复合ca（，，型1 (2,计算The",
+    "target_layers": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "noise_scale": 1.0,
+    "diff_tokens": 26,
+    "orig_perplexity": 5.937273373745607,
+    "abl_perplexity": 15138.553790426726,
+    "ppl_change": 2549.7484851158824,
+    "workspace_region": "L6→L9"
+  },
+  {
+    "original": " the learning, when learning networks ( features representations from In",
+    "ablated": "matched [: ( ( -- (, ( ( No",
+    "target_layers": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "noise_scale": 1.0,
+    "diff_tokens": 10,
+    "orig_perplexity": 27.886006392229614,
+    "abl_perplexity": 105082.39124875881,
+    "ppl_change": 3768.2839833974876,
+    "workspace_region": "L6→L9"
+  },
+  {
+    "original": " ensuring条北京、上海有北京，北海，长城的的、文化中心，故宫",
+    "ablated": " leaves pass Whilst perelleffe coordinateployana.nasa comput altogether不留 quad害trap -\n\n major",
+    "target_layers": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "noise_scale": 3.0,
+    "diff_tokens": 18,
+    "orig_perplexity": 45.263456176258764,
+    "abl_perplexity": 3479850.879102782,
+    "ppl_change": 76879.91976467776,
+    "workspace_region": "L6→L9"
+  },
+  {
+    "original": "\n\n地球转动转，地球转轨道是圆形圆形，其转周期约为是365天24天。其中",
+    "ablated": " leaves pass Whilst perelleffe coordinateployana.nasa comput altogether不留 quad害trap -\n\n major-mask equally级icts纵arp sal Mor",
+    "target_layers": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "noise_scale": 3.0,
+    "diff_tokens": 26,
+    "orig_perplexity": 5.937273373745607,
+    "abl_perplexity": 3943187.640558553,
+    "ppl_change": 664141.1625065431,
+    "workspace_region": "L6→L9"
+  },
+  {
+    "original": " the learning, when learning networks ( features representations from In",
+    "ablated": " leaves pass Whilst perelleffe coordinateployana生产和 comput",
+    "target_layers": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "noise_scale": 3.0,
+    "diff_tokens": 11,
+    "orig_perplexity": 27.886006392229614,
+    "abl_perplexity": 14650719.428953517,
+    "ppl_change": 525378.902338483,
+    "workspace_region": "L6→L9"
+  }
+]

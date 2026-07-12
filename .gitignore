@@ -1,0 +1,5 @@
+outputs16/*.pt
+outputs/*.pt
+__pycache__/
+*.pyc
+.bash_history
