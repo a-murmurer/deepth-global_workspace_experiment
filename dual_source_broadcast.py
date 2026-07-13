@@ -359,12 +359,10 @@ if __name__ == "__main__":
 
     bc_dual = DualSourceBroadcastBypass(hm, jlens)
 
-    texts = [
-        "中国的首都是北京,它是一个拥有悠久历史的城市。",
-        "地球围绕太阳公转,这是万有引力作用的结果。",
-        "人工智能正在改变人类的生活方式。",
-        "太阳从东方升起,这是自然规律。",
-    ]
+    # 从文件加载更多测试文本
+    text_path = os.path.join(os.path.dirname(__file__), 'test_texts.txt')
+    with open(text_path, 'r') as f:
+        texts = [line.strip() for line in f if line.strip()]
     print(f"文本数: {len(texts)}\n")
 
     # ── 实验 1: 扫辅源 ──
