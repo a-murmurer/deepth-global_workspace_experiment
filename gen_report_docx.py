@@ -22,7 +22,7 @@ for level in range(1, 4):
     hs.element.rPr.rFonts.set(qn('w:eastAsia'), 'Microsoft YaHei')
     hs.font.color.rgb = RGBColor(0x2C, 0x3E, 0x50)
 
-output_dir = '/home/courtfolly/deepth/outputs'
+output_dir = './outputs'
 
 # ── 封面 ──
 p = doc.add_paragraph()
@@ -55,7 +55,7 @@ run.font.size = Pt(11)
 
 p = doc.add_paragraph()
 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-run = p.add_run('作者: 朝虚 (Zhaoxu)')
+
 run.font.size = Pt(11)
 
 doc.add_page_break()
@@ -77,7 +77,7 @@ doc.add_paragraph(
     '根据 Anthropic 的研究，语言模型在处理信息时，某些中间层充当"全局工作区"——这些层接收来自前层的信息'
     '并将其广播到后层。找到这些广播源层有助于理解模型的信息流架构，并为定向操控模型行为提供入口。'
 )
-doc.add_heading('2.2 研究目标', level=2)
+doc.add_heading('2.2 Experiment Goals', level=2)
 doc.add_paragraph('1. 通过 VJP Jacobian Lens 识别候选广播源层', style='List Number')
 doc.add_paragraph('2. 实证验证 VJP norm 与广播效果的关联', style='List Number')
 doc.add_paragraph('3. 找到最优广播源层和广播强度', style='List Number')
@@ -246,6 +246,6 @@ doc.add_paragraph(
 )
 
 # 保存
-outpath = '/home/courtfolly/deepth/BROADCAST_SOURCE_REPORT.docx'
+outpath = './BROADCAST_SOURCE_REPORT.docx'
 doc.save(outpath)
 print(f'✅ Word 报告已生成: {outpath}')

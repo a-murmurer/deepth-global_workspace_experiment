@@ -1,6 +1,6 @@
 # Broadcast Source 阶段实验报告
 
-## 大学生自主实践平台科研子项目: 残差流类意识操控
+## Residual Stream Broadcast Source Experiment
 
 **报告生成时间**: 2026-07-12 17:10 GMT+8
 
@@ -502,4 +502,4 @@ SVD-Weighted Broadcast 与 Simple Broadcast 在单源扫描中的对比如下：
 
 ---
 
-*报告由朝虚(⚡)生成。实验数据、代码、图表均在 `/home/courtfolly/deepth/` 中可复现。*
+*实验数据、代码、图表均在项目目录中可复现。*

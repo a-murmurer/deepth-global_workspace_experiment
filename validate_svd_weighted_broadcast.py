@@ -327,7 +327,7 @@ if __name__ == "__main__":
     print("=" * 80)
 
     # VJP 数据
-    jlens_path = os.path.join(os.path.dirname(__file__), 'outputs16', 'jlens_16dir.pt')
+    jlens_path = os.path.join(os.path.dirname(__file__), 'outputs', 'jlens_16dir.pt')
     jlens = torch.load(jlens_path, map_location='cpu')
     norms = [jlens[l].norm().item() for l in range(jlens.shape[0])]
     print(f"\nJ_lens 已加载: {jlens.shape}")

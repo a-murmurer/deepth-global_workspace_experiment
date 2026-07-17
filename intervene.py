@@ -12,7 +12,7 @@ intervene.py -- 激活干预实验 v2
 
 这种方式更稳健，因为模型内部的 position_embeddings、causal mask 等都自动处理。
 
-作者: 朝虚 (Zhaoxu)
+
 """
 
 import torch

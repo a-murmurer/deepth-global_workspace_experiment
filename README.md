@@ -1,58 +1,81 @@
-# deepth — DeepSeek "类意识区" 探测与干预研究
+# deepth — Broadcast Source Experiment on DeepSeek-R1-Distill-Qwen-1.5B
 
-**"Will it to evolve" — 用意志推动世界进化**
+Broadcast source experimental suite for mechanistic interpretability on DeepSeek-R1-Distill-Qwen-1.5B (28 layers, 1536 hidden dims).
 
-基于 [Anthropic 2026论文](https://transformer-circuits.pub/2026/workspace/index.html) "Verbalizable Representations Form a Global Workspace in Language Models" 的开源实现。
+## Research Question
 
-## 研究目标
+Can we inject information from one layer's residual stream into downstream layers?
+- **Simple broadcast**: `h_t ← h_t + α · h_s` (blind, all 1536 dims)
+- **SVD-weighted broadcast**: `h_t ← h_t + α · V_k V_k^T · h_s` (constrained to top-k right singular directions of J_l)
 
-1. **探测**：利用雅可比透镜（Jacobian Lens）检测 DeepSeek-R1-Distill-Qwen-1.5B 是否存在"全局工作空间"/"类意识区"
-2. **切除**：若存在，添加高斯噪声进行"切除"，对比切除前后的输出变化
-3. **强化**（拔高目标）：设计多子意识区+总意识区的架构
+## Key Findings
 
-## 项目结构
+1. **Safe zone**: L8-L13 are the only layers where broadcast doesn't collapse accuracy. Optimal single source: **L12**.
+2. **SVD-k4**: 6/7 layers outperform simple broadcast; L7 goes from -2086 (disaster) to +283 (actual improvement).
+3. **Dual source (L12+L13)**: Near-linear additivity of signals. Rank improvement ≈ sum of individual sources.
+4. **Information ceiling**: 3+ sources collapse accuracy to 0%. Residual stream can't tolerate >2 concurrent broadcasts.
+5. **α=0.05**: Critical threshold — going beyond damages accuracy.
+
+## Project Structure
 
 ```
 deepth/
-├── README.md              # 本文件
-├── deepth.py              # 主模块：HookedModel + JacobianLens + WorkspaceAnalyzer
-├── run_detection.py       # 运行检测脚本（目标1）
-├── run_ablation.py        # 运行切除实验脚本（目标2）
-├── run_enhance.py         # 运行强化设计脚本（目标3，可选）
-├── prompts/               # 提示词和测试文本
-│   ├── cn_factual.txt     # 中文事实类
-│   ├── cn_reasoning.txt   # 中文推理类
-│   └── en_factual.txt     # 英文事实类
-└── outputs/               # 输出结果
-    ├── jlens/             # J-lens 权重
-    ├── figs/              # 图表
-    └── reports/           # 分析报告
+├── README.md
+├── deepth.py                    # Core: HookedModel + VJPJacobianLens
+├── broadcast_search.py          # Single source broadcast (L3-L24, 18 layers)
+├── dual_source_broadcast_v2.py  # Dual source experiments (ablation, α-scan, k-scan)
+├── quad_source_broadcast.py     # Quad source (L10-L13 joint broadcast)
+├── dual_supplement.py           # Lightweight supplement experiments (5 texts)
+├── validate_svd_weighted_broadcast.py  # SVD-weighted broadcast core
+├── validate_vjp_vs_broadcast.py # VJP norm vs broadcast effect correlation
+├── evaluate_intervention.py     # Intervention evaluation framework
+├── intervene.py                 # Hook-based activation intervention v2
+├── gen_full_report.py           # Auto-generate report (markdown + docx)
+├── gen_report_docx.py           # Legacy report generator
+├── plot_broadcast_results.py    # 4-panel summary plots
+├── plot_combined_profile.py     # Combined profile plot
+├── test_texts.txt               # 20 Chinese factual prompts
+├── outputs/                     # Experiment results + generated figures
+│   ├── *.json                   # Experimental data
+│   ├── *.png                    # Summary figures
+│   ├── BROADCAST_SOURCE_REPORT_v2.md   # Full report (markdown)
+│   └── BROADCAST_SOURCE_REPORT_v2.docx # Full report (Word, embedded figures)
+└── rubbish/                     # Deprecated/archived scripts and old outputs
 ```
 
-## 使用方法
+## Requirements
+
+- Python 3.10+
+- PyTorch
+- transformers (HuggingFace)
+- matplotlib, scipy, python-docx
+- Noto Sans CJK font (for Chinese text in plots)
+
+## Quick Start
 
 ```bash
-# 1. 计算雅可比透镜（约5-15分钟）
-python run_detection.py --compute-jlens
+# 1. Compute VJP Jacobian lens (16 directions, ~3-5 min on CPU)
+python deepth.py
 
-# 2. 运行工作空间分析
-python run_detection.py --analyze
+# 2. Run single source broadcast search (L3-L24)
+python broadcast_search.py
 
-# 3. 切除实验（目标2）
-python run_ablation.py --layer 23
+# 3. SVD-weighted broadcast comparison
+python validate_svd_weighted_broadcast.py
 
-# 4. 强化设计（目标3）
-python run_enhance.py
+# 4. Dual source experiments
+python dual_source_broadcast_v2.py
+python dual_supplement.py
+
+# 5. Quad source exploration
+python quad_source_broadcast.py
+
+# 6. Generate report
+python gen_full_report.py
 ```
 
-## 核心实现
+## Citation
 
-- **HookedModel**：在每层残差流插入前向钩子，捕获隐藏状态
-- **JacobianLens**：通过 Hutchinson VJP 估计计算 J_l = E[∂h_final / ∂h_l]
-- **WorkspaceAnalyzer**：四信号分析（n_active、next_token_acc、pos_autocorr、entropy_valley）
-
-## 参考
-
-- [Anthropic 2026 - Verbalizable Representations Form a Global Workspace](https://transformer-circuits.pub/2026/workspace/index.html)
-- [kameshkanna/jspace](https://github.com/kameshkanna/jspace) — 开源复现
-- [eric-tramel/jlens-mood](https://github.com/eric-tramel/jlens-mood) — 情绪读出
+If you use this code for your research, please cite:
+- [Anthropic 2026 — Global Workspace](https://transformer-circuits.pub/2026/workspace/index.html)
+- [Lindsey et al. — Verbalizable Representations Form a Global Workspace](https://transformer-circuits.pub/2026/workspace/index.html)

@@ -7,7 +7,7 @@ rcParams['axes.unicode_minus'] = False
 import matplotlib.pyplot as plt
 import matplotlib.font_manager as fm
 
-fm.fontManager.addfont('/home/courtfolly/.fonts/NotoSansCJKsc-Regular.otf')
+# 请确保系统中存在中文字体，系统会自动使用 fallback 字体
 rcParams['font.sans-serif'].insert(0, 'Noto Sans CJK SC')
 print(f'中文字体: Noto Sans CJK SC')
 
@@ -131,102 +131,154 @@ def plot_vjp_norm_vs_rank(output_dir):
 # 2. 简单 vs SVD 对比
 # ============================================================
 def plot_simple_vs_svd(output_dir):
-    path = os.path.join(output_dir, 'svd_weighted_results.json')
-    if not os.path.exists(path):
-        print(f"[警告] 未找到 {path}")
+    svd_path = os.path.join(output_dir, 'svd_weighted_results.json')
+    full_path = os.path.join(output_dir, 'simple_broadcast_full.json')
+    if not os.path.exists(svd_path):
+        print(f"[警告] 未找到 {svd_path}")
         return
 
-    with open(path) as f:
+    with open(svd_path) as f:
         data = json.load(f)
+    full_data = {}
+    if os.path.exists(full_path):
+        with open(full_path) as f:
+            full_data = json.load(f)
 
-    layers = sorted([int(k[1:]) for k in data.keys()])
-    k_values = [4, 8, 16, 32]
-    methods = ['simple'] + [f'svd_k{k}' for k in k_values]
-    method_labels = ['简单加法'] + [f'SVD-k{k}' for k in k_values]
-    colors = [COLORS['simple']] + [COLORS[f'svd_k{k}'] for k in k_values]
+    svd_layers = sorted([int(k[1:]) for k in data.keys()])
+    full_layers = sorted([int(k[1:]) for k in full_data.keys()]) if full_data else svd_layers
+    methods = ['simple', 'svd_k4']
+    method_labels = ['Simple (SVD样本层)', 'SVD-k4']
+    colors = [COLORS['simple'], COLORS['svd_k4']]
+    markers_map = {'simple': 'o', 'svd_k4': 's'}
 
-    fig, axes = plt.subplots(2, 2, figsize=(14, 10))
+    fig, axes = plt.subplots(2, 2, figsize=(16, 12))
 
-    # (a) 排名改善对比
+    # (a) 排名改善对比 (Simple vs SVD-k4 散点 + 全量参考线)
     ax = axes[0, 0]
-    for idx, m in enumerate(methods):
-        vals, ls = [], []
-        for l in layers:
+    if full_data:
+        full_vals, full_ls = [], []
+        for l in full_layers:
             key = f'L{l}'
-            if key in data and m in data[key]:
+            if key in full_data and full_data[key].get('rank_improv') is not None:
+                full_vals.append(full_data[key]['rank_improv'])
+                full_ls.append(l)
+        ax.plot(full_ls, full_vals, marker='.', color='#BDC3C7', linewidth=1.0, alpha=0.5,
+                label=f'Simple 全量 ({len(full_ls)}层)', linestyle='-', markersize=4)
+    for m in methods:
+        vals, ls = [], []
+        for l in svd_layers:
+            key = f'L{l}'
+            if key in data and (m == 'simple' or 'svd' in data[key]):
                 if m == 'simple':
                     vals.append(data[key][m]['rank_improv'])
                 else:
-                    vals.append(data[key]['svd'][m]['rank_improv'])
+                    vals.append(data[key]['svd'][m.replace('svd_', '')]['rank_improv'])
                 ls.append(l)
-        ax.plot(ls, vals, marker=MARKERS[idx], color=colors[idx],
-                label=method_labels[idx], markersize=6, linewidth=1.5, alpha=0.85)
-    ax.set_xlabel('广播源层', fontsize=11)
-    ax.set_ylabel('平均排名变化 Delta', fontsize=11)
-    ax.set_title('排名改善对比', fontsize=12, fontweight='bold')
+        ax.scatter(ls, vals, c=colors[methods.index(m)], marker=markers_map[m], s=100,
+                   label=f'{method_labels[methods.index(m)]} ({len(ls)}采样)', alpha=0.9, edgecolors='white', linewidth=0.8, zorder=5)
+    ax.set_xlabel('广播源层', fontsize=12)
+    ax.set_ylabel('平均排名变化 Δ', fontsize=12)
+    ax.set_title('排名改善: Simple vs SVD-k4 (7层采样)', fontsize=13, fontweight='bold')
     ax.axhline(0, color='gray', linestyle=':', alpha=0.4)
-    ax.legend(fontsize=8, ncol=2)
+    ax.legend(fontsize=9, loc='lower right')
+    ax.tick_params(labelsize=10)
 
-    # (b) 正确率变化对比
+    # (b) 正确率变化对比 (Simple vs SVD-k4 散点 + 全量参考线)
     ax = axes[0, 1]
-    for idx, m in enumerate(methods):
-        vals, ls = [], []
-        for l in layers:
+    if full_data:
+        full_vals, full_ls = [], []
+        for l in full_layers:
             key = f'L{l}'
-            if key in data and m in data[key]:
+            if key in full_data and full_data[key].get('accuracy_delta') is not None:
+                full_vals.append(full_data[key]['accuracy_delta'])
+                full_ls.append(l)
+        ax.plot(full_ls, full_vals, marker='.', color='#BDC3C7', linewidth=1.0, alpha=0.5,
+                label=f'Simple 全量 ({len(full_ls)}层)', linestyle='-', markersize=4)
+    for m in methods:
+        vals, ls = [], []
+        for l in svd_layers:
+            key = f'L{l}'
+            if key in data and (m == 'simple' or 'svd' in data[key]):
                 if m == 'simple':
                     vals.append(data[key][m]['accuracy_delta'])
                 else:
-                    vals.append(data[key]['svd'][m]['accuracy_delta'])
+                    vals.append(data[key]['svd'][m.replace('svd_', '')]['accuracy_delta'])
                 ls.append(l)
-        ax.plot(ls, vals, marker=MARKERS[idx], color=colors[idx],
-                label=method_labels[idx], markersize=6, linewidth=1.5, alpha=0.85)
-    ax.set_xlabel('广播源层', fontsize=11)
-    ax.set_ylabel('正确率变化 Delta %', fontsize=11)
-    ax.set_title('正确率变化对比', fontsize=12, fontweight='bold')
+        ax.scatter(ls, vals, c=colors[methods.index(m)], marker=markers_map[m], s=100,
+                   label=f'{method_labels[methods.index(m)]} ({len(ls)}采样)', alpha=0.9, edgecolors='white', linewidth=0.8, zorder=5)
+    ax.set_xlabel('广播源层', fontsize=12)
+    ax.set_ylabel('正确率变化 Δ %', fontsize=12)
+    ax.set_title('正确率变化: Simple vs SVD-k4 (7层采样)', fontsize=13, fontweight='bold')
     ax.axhline(0, color='gray', linestyle=':', alpha=0.4)
-    ax.legend(fontsize=8, ncol=2)
+    ax.legend(fontsize=9, loc='lower right')
+    ax.tick_params(labelsize=10)
 
-    # (c) 排名改善 vs 正确率变化 散点图
+    # (c) 排名改善 vs 正确率 散点 (Simple vs SVD-k4, 标注层号)
     ax = axes[1, 0]
-    for idx, m in enumerate(methods):
-        ranks_v, accs_v = [], []
-        for l in layers:
+    for m in methods:
+        ranks_v, accs_v, layer_labels = [], [], []
+        for l in svd_layers:
             key = f'L{l}'
-            if key in data and m in data[key]:
+            if key in data and (m == 'simple' or 'svd' in data[key]):
                 if m == 'simple':
                     ranks_v.append(data[key][m]['rank_improv'])
                     accs_v.append(data[key][m]['accuracy_delta'])
                 else:
-                    ranks_v.append(data[key]['svd'][m]['rank_improv'])
-                    accs_v.append(data[key]['svd'][m]['accuracy_delta'])
-        ax.scatter(ranks_v, accs_v, c=colors[idx], marker=MARKERS[idx],
-                   label=method_labels[idx], s=60, alpha=0.7, edgecolors='white', linewidth=0.5)
-    ax.set_xlabel('平均排名变化 Delta', fontsize=11)
-    ax.set_ylabel('正确率变化 Delta %', fontsize=11)
-    ax.set_title('排名改善 vs 正确率 (理想: 左上象限)', fontsize=12, fontweight='bold')
+                    ranks_v.append(data[key]['svd'][m.replace('svd_', '')]['rank_improv'])
+                    accs_v.append(data[key]['svd'][m.replace('svd_', '')]['accuracy_delta'])
+                layer_labels.append(f'L{l}')
+        ax.scatter(ranks_v, accs_v, c=colors[methods.index(m)], marker=markers_map[m],
+                   label=method_labels[methods.index(m)], s=130, alpha=0.8, edgecolors='white', linewidth=0.8, zorder=5)
+        for i, lbl in enumerate(layer_labels):
+            ax.annotate(lbl, (ranks_v[i], accs_v[i]),
+                        textcoords="offset points", xytext=(5, 5), fontsize=8, alpha=0.7)
+    ax.set_xlabel('平均排名变化 Δ', fontsize=12)
+    ax.set_ylabel('正确率变化 Δ %', fontsize=12)
+    ax.set_title('排名 vs 正确率: Simple vs SVD-k4 (7层)', fontsize=13, fontweight='bold')
     ax.axhline(0, color='gray', linestyle=':', alpha=0.4)
     ax.axvline(0, color='gray', linestyle=':', alpha=0.4)
-    ax.legend(fontsize=8, ncol=2)
+    ax.legend(fontsize=9)
+    ax.tick_params(labelsize=10)
 
-    # (d) SVD 各 k 的获胜率
+    # (d) 全量 Simple 广播汇总 (18层柱状+正确率散点)
     ax = axes[1, 1]
-    k_labels = [f'k={k}' for k in k_values]
-    win_rates = []
-    for k in k_values:
-        better = sum(1 for r in data.values()
-                     if r['svd'][f'k{k}']['accuracy_delta'] > r['simple']['accuracy_delta'])
-        total = len(data)
-        win_rates.append(better / total * 100)
-
-    bar_colors = [COLORS[f'svd_k{k}'] for k in k_values]
-    bars = ax.bar(k_labels, win_rates, color=bar_colors, alpha=0.8, width=0.5)
-    for bar, val in zip(bars, win_rates):
-        ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 1,
-                f'{val:.0f}%', ha='center', fontsize=11, fontweight='bold')
-    ax.set_ylabel('准确率优胜比例 (%)', fontsize=11)
-    ax.set_title('SVD 各 k 优于简单加法的比例', fontsize=12, fontweight='bold')
-    ax.set_ylim(0, 105)
+    if full_data:
+        full_vals, full_ls = [], []
+        full_accs = []
+        for l in full_layers:
+            key = f'L{l}'
+            if key in full_data:
+                full_ls.append(l)
+                full_vals.append(full_data[key].get('rank_improv', 0))
+                full_accs.append(full_data[key].get('accuracy_delta', 0))
+        # 双y轴: 左=排名改善, 右=正确率
+        color_rank = '#3498DB'
+        color_acc = '#E74C3C'
+        ax.bar(full_ls, full_vals, color=color_rank, alpha=0.6, label='排名改善', width=0.6)
+        ax.set_xlabel('广播源层', fontsize=12)
+        ax.set_ylabel('平均排名变化 Δ', fontsize=12, color=color_rank)
+        ax.tick_params(axis='y', labelcolor=color_rank)
+        ax.axhline(0, color='gray', linestyle=':', alpha=0.4)
+        ax.set_title('Simple 全量18层广播汇总', fontsize=13, fontweight='bold')
+        # 高亮L12
+        ax.axvspan(11.5, 12.5, color='#3498DB', alpha=0.08)
+        ax.text(12, ax.get_ylim()[1]*0.9, 'L12', ha='center', fontsize=11, fontweight='bold', color=color_rank)
+        # 双y轴
+        ax2 = ax.twinx()
+        ax2.scatter(full_ls, full_accs, color=color_acc, marker='o', s=40, alpha=0.8, label='正确率变化', zorder=5)
+        for i, l in enumerate(full_ls):
+            if full_accs[i] != 0:
+                ax2.annotate(f'{full_accs[i]:+.1f}%', (l, full_accs[i]),
+                            textcoords="offset points", xytext=(0, -12), fontsize=7, alpha=0.6, ha='center', color=color_acc)
+        ax2.set_ylabel('正确率变化 Δ %', fontsize=12, color=color_acc)
+        ax2.tick_params(axis='y', labelcolor=color_acc)
+        ax2.axhline(0, color=color_acc, linestyle=':', alpha=0.3)
+        ax2.legend(fontsize=8, loc='upper right')
+        ax.set_xticks(full_ls)
+    else:
+        ax.text(0.5, 0.5, '缺少全量数据', ha='center', fontsize=14, color='gray', transform=ax.transAxes)
+        ax.set_title('Simple 全量广播 (数据缺失)', fontsize=13, fontweight='bold')
+    ax.tick_params(labelsize=10)
 
     plt.tight_layout()
     outpath = os.path.join(output_dir, 'simple_vs_svd_comparison.png')
@@ -250,7 +302,7 @@ def plot_alpha_scan(output_dir):
     alphas = sorted([float(a) for a in data.keys()])
     alphas_log = [f'{a:.4f}'.rstrip('0').rstrip('.') for a in alphas]
 
-    fig, axes = plt.subplots(1, 3, figsize=(16, 5))
+    fig, axes = plt.subplots(1, 3, figsize=(18, 6))
     methods = [('simple', '简单加法', COLORS['simple']),
                ('svd_k4', 'SVD k=4', COLORS['svd_k4']),
                ('svd_k8', 'SVD k=8', COLORS['svd_k8'])]
@@ -259,43 +311,45 @@ def plot_alpha_scan(output_dir):
     ax = axes[0]
     for mk, ml, mc in methods:
         vals = [data[str(a)][mk]['rank_improv'] for a in alphas]
-        ax.plot(alphas, vals, marker='o', color=mc, label=ml, linewidth=1.8, markersize=6)
+        ax.plot(alphas, vals, marker='o', color=mc, label=ml, linewidth=2.0, markersize=7)
     ax.set_xscale('log')
-    ax.set_xlabel('alpha (广播强度)', fontsize=11)
-    ax.set_ylabel('平均排名变化 Delta', fontsize=11)
-    ax.set_title('alpha 对排名的影响', fontsize=12, fontweight='bold')
+    ax.set_xlabel('α (广播强度)', fontsize=12)
+    ax.set_ylabel('平均排名变化 Δ', fontsize=12)
+    ax.set_title('α 对排名的影响 (L15为候选源)', fontsize=13, fontweight='bold')
     ax.axhline(0, color='gray', linestyle=':', alpha=0.4)
-    ax.legend(fontsize=9)
+    ax.legend(fontsize=10)
     ax.set_xticks(alphas)
-    ax.set_xticklabels(alphas_log, rotation=30, fontsize=8)
+    ax.set_xticklabels(alphas_log, rotation=30, fontsize=9)
+    ax.tick_params(axis='y', labelsize=10)
 
     # (b) 正确率变化
     ax = axes[1]
     for mk, ml, mc in methods:
         vals = [data[str(a)][mk]['accuracy_delta'] for a in alphas]
-        ax.plot(alphas, vals, marker='o', color=mc, label=ml, linewidth=1.8, markersize=6)
+        ax.plot(alphas, vals, marker='o', color=mc, label=ml, linewidth=2.0, markersize=7)
     ax.set_xscale('log')
-    ax.set_xlabel('alpha (广播强度)', fontsize=11)
-    ax.set_ylabel('正确率变化 Delta %', fontsize=11)
-    ax.set_title('alpha 对正确率的影响', fontsize=12, fontweight='bold')
+    ax.set_xlabel('α (广播强度)', fontsize=12)
+    ax.set_ylabel('正确率变化 Δ %', fontsize=12)
+    ax.set_title('α 对正确率的影响 (L15为候选源)', fontsize=13, fontweight='bold')
     ax.axhline(0, color='gray', linestyle=':', alpha=0.4)
-    ax.legend(fontsize=9)
+    ax.legend(fontsize=10)
     ax.set_xticks(alphas)
-    ax.set_xticklabels(alphas_log, rotation=30, fontsize=8)
+    ax.set_xticklabels(alphas_log, rotation=30, fontsize=9)
+    ax.tick_params(axis='y', labelsize=10)
 
     # (c) 排名改善 vs 正确率权衡
     ax = axes[2]
     for mk, ml, mc in methods:
         ranks_v = [data[str(a)][mk]['rank_improv'] for a in alphas]
         accs_v = [data[str(a)][mk]['accuracy_delta'] for a in alphas]
-        ax.plot(ranks_v, accs_v, marker='o', color=mc, label=ml, linewidth=1.5, alpha=0.7)
+        ax.plot(ranks_v, accs_v, marker='o', color=mc, label=ml, linewidth=1.8, alpha=0.8)
         for i, a in enumerate(alphas):
-            ax.annotate(f'alpha={a}', (ranks_v[i], accs_v[i]),
-                        textcoords="offset points", xytext=(5, 5),
-                        fontsize=7, alpha=0.6)
-    ax.set_xlabel('平均排名变化 Delta', fontsize=11)
-    ax.set_ylabel('正确率变化 Delta %', fontsize=11)
-    ax.set_title('排名改善 vs 正确率权衡', fontsize=12, fontweight='bold')
+            ax.annotate(f'α={a}', (ranks_v[i], accs_v[i]),
+                        textcoords="offset points", xytext=(6, 6),
+                        fontsize=9, alpha=0.7)
+    ax.set_xlabel('平均排名变化 Δ', fontsize=12)
+    ax.set_ylabel('正确率变化 Δ %', fontsize=12)
+    ax.set_title('排名改善 vs 正确率权衡 (L15为候选源)', fontsize=13, fontweight='bold')
     ax.axhline(0, color='gray', linestyle=':', alpha=0.4)
     ax.axvline(0, color='gray', linestyle=':', alpha=0.4)
     ax.legend(fontsize=9)
@@ -315,20 +369,22 @@ def plot_summary_panel(output_dir):
 
     # (a) 推荐广播源分析
     ax = axes[0, 0]
-    ax.set_title('推荐广播源分析', fontsize=13, fontweight='bold')
-    ax.text(0.5, 0.9, '最佳广播源: L15', transform=ax.transAxes,
+    ax.set_title('推荐广播源分析', fontsize=14, fontweight='bold')
+    ax.text(0.5, 0.92, '最佳单源: L12', transform=ax.transAxes,
             fontsize=18, fontweight='bold', ha='center', color=COLORS['svd_k4'])
-    ax.text(0.5, 0.72, '推荐配置: SVD-k4, alpha=0.05', transform=ax.transAxes,
-            fontsize=13, ha='center', color=COLORS['svd_k4'])
-    ax.text(0.5, 0.55, '理由:', transform=ax.transAxes,
+    ax.text(0.5, 0.78, '最佳双源: L12 + L13', transform=ax.transAxes,
+            fontsize=15, fontweight='bold', ha='center', color='#27AE60')
+    ax.text(0.5, 0.64, '推荐配置: SVD-k4, α=0.05', transform=ax.transAxes,
+            fontsize=12, ha='center', color=COLORS['svd_k4'])
+    ax.text(0.5, 0.48, '单源理由:', transform=ax.transAxes,
             fontsize=11, ha='center', fontweight='bold')
-    ax.text(0.5, 0.42, '* J_l norm 最高 (5832)', transform=ax.transAxes,
+    ax.text(0.5, 0.38, '* 排名改善最大且正确率保持', transform=ax.transAxes,
             fontsize=10, ha='center')
-    ax.text(0.5, 0.30, '* SVD投影过滤噪声维度', transform=ax.transAxes,
+    ax.text(0.5, 0.28, '* SVD投影过滤噪声维度', transform=ax.transAxes,
             fontsize=10, ha='center')
-    ax.text(0.5, 0.18, '* 正确率保持不降 (0.0% delta)', transform=ax.transAxes,
-            fontsize=10, ha='center')
-    ax.text(0.5, 0.06, '* 平均排名改善 893 位', transform=ax.transAxes,
+    ax.text(0.5, 0.18, '双源优势:', transform=ax.transAxes,
+            fontsize=11, ha='center', fontweight='bold')
+    ax.text(0.5, 0.08, '* L12+L13 接近可加性，正确率保持', transform=ax.transAxes,
             fontsize=10, ha='center')
     ax.axis('off')
 
@@ -354,11 +410,11 @@ def plot_summary_panel(output_dir):
             ax.plot(ranks_v, accs_v, marker='o', color=mc, label=ml, linewidth=1.5, alpha=0.7)
             for i, a in enumerate(alphas):
                 if i < len(ranks_v):
-                    ax.annotate(f'alpha={a}', (ranks_v[i], accs_v[i]),
-                                fontsize=7, alpha=0.5)
-        ax.set_xlabel('平均排名变化 Delta', fontsize=11)
-        ax.set_ylabel('正确率变化 Delta %', fontsize=11)
-        ax.set_title('性能权衡 (L15)', fontsize=12, fontweight='bold')
+                    ax.annotate(f'α={a}', (ranks_v[i], accs_v[i]),
+                                fontsize=9, alpha=0.7)
+        ax.set_xlabel('平均排名变化 Δ', fontsize=12)
+        ax.set_ylabel('正确率变化 Δ %', fontsize=12)
+        ax.set_title('α 权衡 (L15为候选源)', fontsize=13, fontweight='bold')
         ax.axhline(0, color='gray', linestyle=':', alpha=0.4)
         ax.axvline(0, color='gray', linestyle=':', alpha=0.4)
         ax.legend(fontsize=9)
@@ -369,21 +425,28 @@ def plot_summary_panel(output_dir):
 
     # (c) VJP Norm 剖面 (重绘)
     ax = axes[1, 0]
-    jlens_path = os.path.join(os.path.dirname(__file__), 'outputs16', 'jlens_16dir.pt')
+    jlens_path = os.path.join(os.path.dirname(__file__), 'outputs', 'jlens_16dir.pt')
     if os.path.exists(jlens_path):
         import torch
         jlens = torch.load(jlens_path, map_location='cpu')
         norms = [jlens[l].norm().item() for l in range(jlens.shape[0])]
         x = np.arange(len(norms))
         ax.plot(x, norms, color='#2C3E50', linewidth=2, marker='o', markersize=4)
-        ax.annotate(f'L15 ({norms[15]:.0f})', (15, norms[15]),
-                    textcoords="offset points", xytext=(15, 30),
-                    fontsize=11, fontweight='bold', color=COLORS['svd_k4'],
+        # 标记L12(最优广播源)和L15(旧候选)
+        peak_idx = int(np.argmax(norms[8:16]) + 8)
+        ax.annotate(f'L12 ({norms[12]:.0f})', (12, norms[12]),
+                    textcoords="offset points", xytext=(12, 25),
+                    fontsize=12, fontweight='bold', color=COLORS['svd_k4'],
                     arrowprops=dict(arrowstyle='->', color=COLORS['svd_k4'], lw=1.5))
-        ax.set_xlabel('层', fontsize=11)
-        ax.set_ylabel('||J_l||', fontsize=11)
-        ax.set_title('VJP Jacobian Norm 剖面', fontsize=12, fontweight='bold')
+        ax.annotate(f'L15 ({norms[15]:.0f})', (15, norms[15]),
+                    textcoords="offset points", xytext=(15, -35),
+                    fontsize=10, color='#95A5A6',
+                    arrowprops=dict(arrowstyle='->', color='#95A5A6', lw=1.0, ls='--'))
+        ax.set_xlabel('层', fontsize=12)
+        ax.set_ylabel('||J_l||', fontsize=12)
+        ax.set_title('VJP Norm 剖面 (L12标记为最优)', fontsize=13, fontweight='bold')
         ax.set_xticks(range(0, 28, 2))
+        ax.tick_params(labelsize=10)
     else:
         ax.text(0.5, 0.5, '缺少 VJP 数据', ha='center', fontsize=12, color='gray')
         ax.set_title('VJP Norm (待数据)', fontsize=12, fontweight='bold')
@@ -394,27 +457,31 @@ def plot_summary_panel(output_dir):
     summary_lines = [
         "实验总结",
         "",
-        "1. VJP Norm 与排名改善呈强负相关 (r=-0.89)",
-        "    -> VJP norm 高的层作为广播源效果更好",
+        "1. 单源安全区: L8~L13",
+        "    -> 唯一正确率不下降的广播源层",
         "",
-        "2. SVD 投影广播优于简单加法广播",
-        "    -> 保留 J_l 主要方向，过滤噪声维度",
-        "    -> 正确率损伤显著降低 (SVD-k4: -0.84% vs 简单: -1.96%)",
+        "2. 最优单源: L12",
+        "    -> 排名改善最大 (-2295)，正确率保持",
         "",
-        "3. 最佳配置: L15 + SVD-k4 + alpha=0.05",
-        "    -> 正确率保持 39.2% (不变)",
-        "    -> 平均排名提升 893 位",
+        "3. 最优双源: L12+L13",
+        "    -> 排名改善 -742 (20段)，正确率 +0.40%",
+        "    -> 消融验证接近可加性",
         "",
-        "4. alpha 对效果影响较大",
-        "    -> 太小 (<0.01) -> 几乎无效果",
-        "    -> 太大 (>0.2) -> 排名反而恶化",
+        "4. SVD-k4 优于 Simple",
+        "    -> 过滤噪声维度，正确率损伤更低",
+        "",
+        "5. α=0.05 是关键阈值",
+        "    -> 超过此值开始损伤正确率",
+        "",
+        "6. 四源冗余，双源足够",
+        "    -> 更多源不带来更好结果",
     ]
     y = 0.95
     for line in summary_lines:
         is_header = line.startswith("实验总结")
         is_empty = line == ""
         ax.text(0.05, y, line, transform=ax.transAxes,
-                fontsize=9 if not is_header else 12,
+                fontsize=9 if not is_header else 13,
                 fontweight='bold' if is_header else 'normal',
                 va='top')
         y -= 0.055 if is_empty else 0.045

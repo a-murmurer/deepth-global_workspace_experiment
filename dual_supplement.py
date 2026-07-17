@@ -20,7 +20,7 @@ set_seed(42)
 PRIMARY, SECONDARY, K, ALPHA = 12, 13, 4, 0.05
 
 hm = HookedModel(local_files_only=True)
-jlens = torch.load('outputs16/jlens_16dir.pt', map_location='cpu')
+jlens = torch.load('outputs/jlens_16dir.pt', map_location='cpu')
 bc_dual = DualSourceBroadcastBypass(hm, jlens)
 
 # 取前5段文本

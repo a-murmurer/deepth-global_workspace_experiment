@@ -17,7 +17,8 @@ import numpy as np
 import json, os, sys, warnings
 warnings.filterwarnings('ignore')
 
-font_path = '/home/courtfolly/.fonts/NotoSansCJKsc-Regular.otf'
+# 设定中文字体路径，如果不存在则使用默认字体
+font_path = '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
 if os.path.exists(font_path):
     fm.fontManager.addfont(font_path)
     plt.rcParams['font.family'] = ['Noto Sans CJK SC', 'sans-serif']
@@ -36,7 +37,7 @@ with open(os.path.join(OUTPUT_DIR, 'simple_broadcast_full.json')) as f:
 layers = sorted([int(k[1:]) for k in data.keys()])
 
 import torch
-jlens = torch.load(os.path.join(os.path.dirname(__file__), 'outputs16', 'jlens_16dir.pt'), map_location='cpu')
+jlens = torch.load(os.path.join(os.path.dirname(__file__), 'outputs', 'jlens_16dir.pt'), map_location='cpu')
 j_norms = [jlens[l].norm().item() for l in range(len(jlens))]
 
 ranks = [data[f'L{l}']['rank_improv'] for l in layers]

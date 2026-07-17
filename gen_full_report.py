@@ -61,7 +61,7 @@ fig_legends = {
 # ──────────────────────────────────────────────
 md = []
 md.append("# Broadcast Source 阶段实验报告\n")
-md.append("## 大学生自主实践平台科研子项目: 残差流类意识操控\n")
+md.append("## Residual Stream Broadcast Source Experiment\n")
 md.append(f"**报告生成时间**: 2026-07-12 17:10 GMT+8\n")
 md.append(f"**模型**: `deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B` (28层, 1536维, CPU)\n")
 md.append(f"**方法**: Simple Broadcast (简单加法) + SVD-Weighted Broadcast\n")
@@ -345,7 +345,7 @@ md.append("4. **更长文本测试**: 64+ token 的长文本场景下广播效�
 md.append("5. **迁移到更大模型**: 7B+ 模型的多层广播规律是否与 1.5B 一致\n\n")
 
 md.append("---\n")
-md.append("*报告由朝虚(⚡)生成。实验数据、代码、图表均在 `/home/courtfolly/deepth/` 中可复现。*\n")
+md.append("*实验数据、代码、图表均在项目目录中可复现。*\n")
 
 # 写入 markdown
 report_md = "\n".join(md)
@@ -367,7 +367,7 @@ try:
     
     # ── 封面标题 ──
     title = doc.add_heading('Broadcast Source 阶段实验报告', level=0)
-    doc.add_paragraph('大学生自主实践平台科研子项目: 残差流类意识操控')
+    doc.add_paragraph('Residual Stream Broadcast Source Experiment')
     p = doc.add_paragraph(f'报告生成时间: 2026-07-12 17:10 GMT+8')
     p.runs[0].font.size = Pt(11)
     p = doc.add_paragraph(f'模型: deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B (28层, 1536维, CPU)')
@@ -550,7 +550,7 @@ try:
         doc.add_paragraph(f'• {item}', style='List Bullet')
     
     doc.add_paragraph('')
-    p = doc.add_paragraph('报告由朝虚(⚡)生成。实验数据、代码、图表均在 /home/courtfolly/deepth/ 中可复现。')
+    p = doc.add_paragraph('实验数据、代码、图表均在项目目录中可复现。')
     p.runs[0].font.size = Pt(9)
     
     doc_path = os.path.join(OUT, 'BROADCAST_SOURCE_REPORT_v2.docx')

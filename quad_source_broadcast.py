@@ -22,7 +22,8 @@ DEFAULT_K = 4
 DEFAULT_ALPHA = 0.05
 
 hm = HookedModel(local_files_only=True)
-jlens = torch.load('outputs16/jlens_16dir.pt', map_location='cpu')
+jlens_path = os.path.join(os.path.dirname(__file__), 'outputs', 'jlens_16dir.pt')
+jlens = torch.load(jlens_path, map_location='cpu')
 bc = DualSourceBroadcastBypass(hm, jlens)
 
 all_texts = [l.strip() for l in open('test_texts.txt') if l.strip()]

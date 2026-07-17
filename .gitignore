@@ -1,5 +1,10 @@
-outputs16/*.pt
-outputs/*.pt
 __pycache__/
 *.pyc
 .bash_history
+outputs/*.json
+outputs/*.png
+outputs/*.pt
+outputs/*.docx
+outputs/*.md
+rubbish/
+rubbish/

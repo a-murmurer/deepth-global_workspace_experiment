@@ -1,23 +1,16 @@
 """
-deepth.py -- DeepSeek "类意识区" 探测与干预主模块
+deepth.py -- Jacobian Lens & Broadcast Source Experiments
 
-基于 Anthropic 2026 论文 "Verbalizable Representations Form a Global
-Workspace in Language Models" (Lindsey et al.) 的 Jacobian Lens 方法实现.
+Based on the Jacobian Lens approach from:
+  Lindsey et al. "Verbalizable Representations Form a Global Workspace
+  in Language Models" (Anthropic, 2026).
 
-核心创新: 真实 VJP 雅可比透镜 (VJPJacobianLens)
-    使用 Hutchinson trace estimation 通过 torch autograd 的 VJP
-    计算 J_l = ∂h_L/∂h_l,真正实现论文中"早期层可解读"的宣称.
-    计算量:~3-5 分钟(CPU,5段文本 x 8个随机方向)
-
-核心组件:
-    - HookedModel:         带钩子的模型封装
-    - VJPJacobianLens:     真实 VJP 雅可比透镜
-    - WorkspaceAnalyzer:   四信号工作空间检测器
-    - NoiseAblator:        噪声切除 + 简单/复杂任务对比
-    - LayerSwapExperiment: 层替换概念验证实验(论文核心实验)
-
-作者: 朝虚 (Zhaoxu)
-项目: deepth -- 大学生自主实践平台研究项目
+Core components:
+    - HookedModel:         Hooked model wrapper with forward hooks
+    - VJPJacobianLens:     VJP-based Jacobian Lens via Hutchinson trace estimation
+    - WorkspaceAnalyzer:   Four-signal workspace detector
+    - NoiseAblator:        Noise ablation + simple/complex task comparison
+    - LayerSwapExperiment: Layer substitution experiments
 """
 
 import torch
@@ -216,11 +209,10 @@ class VJPJacobianLens:
         3. 多个方向的平均:J_l ~= (1/N) Σ v_i · g_{l,i}^T
            (其中 g_{l,i} = ∂(v_i · h_L) / ∂h_l)
 
-    论文宣称: J-lens 能揭示早期层的有意义信息,而 logit lens 做不到.
-    我们的真实 VJP 版本就是要验证这一点.
+    J-lens reveals meaningful information in early layers that logit lens fails to capture.
 
-    注意: 我们只对每个序列的**关键位置**(末位置,预测位置)计算 J_l,
-    而不是对所有序列位置,以控制计算量在一个合理的范围.
+    J_l is computed only at the **last position** (prediction position) of each sequence
+    to control computational cost.
     """
 
     def __init__(self, hooked_model: HookedModel):
@@ -767,16 +759,7 @@ class NoiseAblator:
 
                     logits = self.model.lm_head(hidden).logits  # Qwen2ForCausalLM 最后一步
 
-                # 等等----需要 explicit forward through final norm
-                # Qwen2ForCausalLM.forward 做了 norm + lm_head
-                # 但我们手动做前向只到 layers,没有 final_norm
-                # 重新做:用 model.model (Qwen2Model) 来 forward
-                # 更好的方式: 直接把 h_noisy 放回残差流
-
-                # 重新实现:用完整的模型 forward,但在目标层注入噪声
-                # 因为手动做很麻烦,让我们用另一种方法
-
-                # 方法:对每段文本前向传播,捕获目标层的 h,注入噪声,
+                # Inject noise at target layer then continue forward propagation
                 # 然后替换目标层的 h 后继续传播
 
                 ppl_ablate = self._run_single_layer_ablation(text, layer, noise_scale, max_length)
@@ -818,12 +801,7 @@ class NoiseAblator:
         attn = inputs['attention_mask'].to(self.model.device)
         seq_len = int(attn.sum().item())
 
-        # 方法:先获取目标层的 h(干净),然后替换为带噪声的版本
-        # 然后在 hook 里做替换,然后完整前向传播
-
-        # 实现方式:手动做前向传播到 layer-1,注入噪声,然后用
-        # Qwen2Model.forward 从当前层继续
-        # 但最简单的方式:用前向钩子替换
+       
 
         clean_h = None
 

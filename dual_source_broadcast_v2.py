@@ -291,7 +291,7 @@ if __name__ == "__main__":
     device = hm.device
     print(f"模型: {hm.num_layers} 层, {hm.hidden_size} 维, {device}")
 
-    vjp_path = os.path.join(os.path.dirname(__file__), 'outputs16', 'jlens_16dir.pt')
+    vjp_path = os.path.join(os.path.dirname(__file__), 'outputs', 'jlens_16dir.pt')
     if not os.path.exists(vjp_path):
         vjp_path = os.path.join(os.path.dirname(__file__), 'outputs', 'jlens_8dir.pt')
     jlens = torch.load(vjp_path, map_location='cpu')

@@ -170,7 +170,7 @@ if __name__ == "__main__":
     print("=" * 80)
 
     # 加载 VJP 数据
-    jlens_path = os.path.join(os.path.dirname(__file__), 'outputs16', 'jlens_16dir.pt')
+    jlens_path = os.path.join(os.path.dirname(__file__), 'outputs', 'jlens_16dir.pt')
     jlens, norms, diffs = load_jlens(jlens_path)
     print(f"\nJ_lens 已加载: {jlens.shape}")
     
